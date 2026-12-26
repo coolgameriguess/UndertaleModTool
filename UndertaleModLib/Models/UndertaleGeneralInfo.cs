@@ -1090,7 +1090,7 @@ public class UndertaleOptions : UndertaleObject, IDisposable
             return count;
 
         // "Constants"
-        count += 1 + UndertaleSimpleResourcesList<Constant>.UnserializeChildObjectCount(reader);
+        count += 1 + UndertaleSimpleList<Constant>.UnserializeChildObjectCount(reader);
 
         return count;
     }
