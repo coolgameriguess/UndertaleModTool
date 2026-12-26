@@ -1068,7 +1068,11 @@ public class UndertaleOptions : UndertaleObject, IDisposable
             if (reader.ReadBoolean()) Info |= OptionsFlags.AbortErrors;
             if (reader.ReadBoolean()) Info |= OptionsFlags.VariableErrors;
             if (reader.ReadBoolean()) Info |= OptionsFlags.CreationEventOrder;
+            if (reader.ReadBoolean()) Info |= OptionsFlags.CreationEventOrder;
+            if (reader.undertaleData.GeneralInfo.BytecodeVersion <= 13)
+                return;
             Constants = reader.ReadUndertaleObject<UndertaleSimpleList<Constant>>();
+
         }
     }
 
@@ -1082,11 +1086,15 @@ public class UndertaleOptions : UndertaleObject, IDisposable
         reader.Position += newFormat ? 60u : 140u;
         count += 3; // images
 
+        if (reader.undertaleData.GeneralInfo.BytecodeVersion <= 13)
+            return count;
+
         // "Constants"
-        count += 1 + UndertaleSimpleList<Constant>.UnserializeChildObjectCount(reader);
+        count += 1 + UndertaleSimpleResourcesList<Constant>.UnserializeChildObjectCount(reader);
 
         return count;
     }
+
 
     /// <inheritdoc/>
     public void Dispose()
