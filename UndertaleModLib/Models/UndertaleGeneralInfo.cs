@@ -577,16 +577,6 @@ public class UndertaleGeneralInfo : UndertaleObject, IDisposable
         LastObj = reader.ReadUInt32();
         LastTile = reader.ReadUInt32();
         GameID = reader.ReadUInt32();
-        uint possibleHelp = reader.ReadUInt32();
-        if (possibleHelp == 0x504C4548) // "HELP"
-        {
-            uint helpLen = reader.ReadUInt32();
-            _ = reader.ReadBytes((int)helpLen);
-            reader.undertaleData.UnsupportedBytecodeVersion = false;
-            reader.Bytecode14OrLower = true;
-            return;
-        }
-        reader.Position -= 4;
         byte[] guidData = reader.ReadBytes(16);
         DirectPlayGuid = new Guid(guidData);
         Name = reader.ReadUndertaleString();
@@ -602,6 +592,14 @@ public class UndertaleGeneralInfo : UndertaleObject, IDisposable
         DefaultWindowHeight = reader.ReadUInt32();
         Info = (InfoFlags)reader.ReadUInt32();
         LicenseCRC32 = reader.ReadUInt32();
+
+        if (BytecodeVersion <= 13)
+        {
+            reader.undertaleData.UnsupportedBytecodeVersion = false;
+            reader.Bytecode14OrLower = true;
+            return;
+        }
+
         LicenseMD5 = reader.ReadBytes(16);
         Timestamp = reader.ReadUInt64();
         DisplayName = reader.ReadUndertaleString();
@@ -659,22 +657,19 @@ public class UndertaleGeneralInfo : UndertaleObject, IDisposable
     {
         reader.Position++; // "IsDebuggerDisabled"
         byte bytecodeVer = reader.ReadByte();
-        reader.Position += 22; // Padding (2) + FileName (4) + Config (4) + LastObj (4) + LastTile (4) + GameID (4)
-
-        if (reader.ReadUInt32() == 0x504C4548) // "HELP"
+        if (bytecodeVer <= 13)
         {
-            uint helpLen = reader.ReadUInt32();
-            reader.Position += helpLen;
+            reader.Position += 74;
             return 0;
         }
-        reader.Position -= 4;
 
         bool readDebugPort = bytecodeVer >= 14;
-        reader.Position += (uint)(100 + (readDebugPort ? 4 : 0));
+        reader.Position += (uint)(122 + (readDebugPort ? 4 : 0));
 
         // "RoomOrder"
         return 1 + UndertaleSimpleResourcesList<UndertaleRoom, UndertaleChunkROOM>.UnserializeChildObjectCount(reader);
     }
+
 
     /// <summary>
     /// Generates "info number" used for GMS2 UIDs.
