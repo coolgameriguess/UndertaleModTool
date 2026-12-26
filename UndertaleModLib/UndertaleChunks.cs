@@ -61,6 +61,7 @@ namespace UndertaleModLib
             { "FEDS", () => new UndertaleChunkFEDS() },
             { "PSEM", () => new UndertaleChunkPSEM() },
             { "PSYS", () => new UndertaleChunkPSYS() },
+            { "HELP", () => new UndertaleChunkHELP() },
         };
 
         public UndertaleChunkGEN8 GEN8 => Chunks.GetValueOrDefault("GEN8") as UndertaleChunkGEN8;
@@ -101,7 +102,9 @@ namespace UndertaleModLib
         // GM 2023.2+
         public UndertaleChunkPSEM PSEM => Chunks.GetValueOrDefault("PSEM") as UndertaleChunkPSEM;
         public UndertaleChunkPSYS PSYS => Chunks.GetValueOrDefault("PSYS") as UndertaleChunkPSYS;
-
+        // yea i got no clue how to code in cs bro
+        public UndertaleChunkHELP HELP => Chunks.GetValueOrDefault("HELP") as UndertaleChunkHELP;
+        
         internal override void SerializeChunk(UndertaleWriter writer)
         {
             foreach (var chunk in Chunks)

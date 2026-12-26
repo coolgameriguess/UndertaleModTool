@@ -405,4 +405,9 @@ namespace UndertaleModLib
 
         internal override uint UnserializeObjectCount(UndertaleReader reader) => 0;
     }
+        public class UndertaleChunkHELP : UndertaleUnsupportedChunk
+    {
+        public override string Name => "HELP";
+    }
+
 }

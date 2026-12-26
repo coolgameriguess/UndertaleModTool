@@ -577,6 +577,16 @@ public class UndertaleGeneralInfo : UndertaleObject, IDisposable
         LastObj = reader.ReadUInt32();
         LastTile = reader.ReadUInt32();
         GameID = reader.ReadUInt32();
+        uint possibleHelp = reader.ReadUInt32();
+        if (possibleHelp == 0x504C4548) // "HELP"
+        {
+            uint helpLen = reader.ReadUInt32();
+            _ = reader.ReadBytes((int)helpLen);
+            reader.undertaleData.UnsupportedBytecodeVersion = false;
+            reader.Bytecode14OrLower = true;
+            return;
+        }
+        reader.Position -= 4;
         byte[] guidData = reader.ReadBytes(16);
         DirectPlayGuid = new Guid(guidData);
         Name = reader.ReadUndertaleString();
@@ -649,9 +659,18 @@ public class UndertaleGeneralInfo : UndertaleObject, IDisposable
     {
         reader.Position++; // "IsDebuggerDisabled"
         byte bytecodeVer = reader.ReadByte();
-        bool readDebugPort = bytecodeVer >= 14;
+        reader.Position += 22; // Padding (2) + FileName (4) + Config (4) + LastObj (4) + LastTile (4) + GameID (4)
 
-        reader.Position += (uint)(122 + (readDebugPort ? 4 : 0));
+        if (reader.ReadUInt32() == 0x504C4548) // "HELP"
+        {
+            uint helpLen = reader.ReadUInt32();
+            reader.Position += helpLen;
+            return 0;
+        }
+        reader.Position -= 4;
+
+        bool readDebugPort = bytecodeVer >= 14;
+        reader.Position += (uint)(100 + (readDebugPort ? 4 : 0));
 
         // "RoomOrder"
         return 1 + UndertaleSimpleResourcesList<UndertaleRoom, UndertaleChunkROOM>.UnserializeChildObjectCount(reader);
